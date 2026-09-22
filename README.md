@@ -1,4 +1,4 @@
-# Data Pipeline Module
+# Module 1 - Data Pipeline Module
 
 This module contains the scraping, cleaning, and database-loading pipeline for the capstone project.
 
@@ -7,7 +7,7 @@ This module contains the scraping, cleaning, and database-loading pipeline for t
    ```bash
    pip install -r requirements.txt
 
-## Analytics Module – Multivariate Data Story
+## Analytics Module 2 – Multivariate Data Story
 Survival by Sex
 Women had a much higher survival rate than men. This reflects the evacuation priority of “women and children first,” which strongly influenced outcomes. The bar chart shows female survival rates well above 70%, while male survival was below 20%.
 
@@ -60,3 +60,46 @@ OOB score: Reported from the best Random Forest, confirming how well the tuned m
 
 ## Final Recommendation
 Based on the evaluation, the Random Forest classifier is the strongest candidate for deployment. It achieved the highest accuracy (0.82), recall (0.72), and AUC (0.86), indicating robust performance across both balanced and imbalanced thresholds. While Logistic Regression provided a solid baseline with interpretability, its recall (0.65) was lower, meaning more survivors were missed. Decision Tree offered transparency but underperformed in overall metrics. Random Forest balances precision and recall effectively, making it the most reliable choice for real‑world deployment where correctly identifying survivors is critical.
+
+
+## Module-3
+This project implements a Retrieval‑Augmented Generation (RAG) pipeline using FastAPI, LangGraph, Sentence‑Transformers, and ChromaDB. The pipeline is structured into four stages:
+
+## 1.Ingestion
+Component: ingest.py (or equivalent preprocessing script).
+Role: Loads Zepto policy documents from local text files and splits them into chunks for efficient retrieval.
+
+## 2.Embedding
+Component: embedding.py using sentence-transformers/all-MiniLM-L6-v2.
+Role: Converts text chunks into dense vector embeddings.
+Storage: Embeddings are persisted in ChromaDB (zepto_policies collection).
+
+## 3.Retrieval
+Component: LangGraph node classify_intent → retrieve_and_answer.
+Role: Classifies queries as either policy_question or general_question.
+For policy queries, performs vector similarity search in ChromaDB to fetch relevant chunks.
+Assembles retrieved context for downstream generation.
+
+## 4.Generation
+Component: LangGraph nodes retrieve_and_answer and direct_answer.
+Role: Policy questions: Synthesizes an answer from retrieved context, returning JSON with answer, sources, and confidence.
+General questions: Returns a fixed message: “I can only answer questions about Zepto policies right now.”
+
+## 5.MOCK_LLM Branching
+Default mode (MOCK_LLM=1)
+ Uses keyword heuristics for intent classification.
+ Produces deterministic, reproducible outputs without external API calls.
+ Confidence defaults to 1.0.
+Optional real LLM mode (MOCK_LLM=0)
+ Integrates a live LLM (e.g., Groq API).
+ Uses structured prompts with role–context–task–format–length skeleton, negative constraints, and few‑shot examples.
+ Outputs validated against a Pydantic schema before returning.
+
+## ASCII Flow Diagram
+[User Query]
+     |
+     v
+[classify_intent] --(policy_question)--> [retrieve_and_answer] --> JSON
+       |
+       +--(general_question)--> [direct_answer] --> JSON
+

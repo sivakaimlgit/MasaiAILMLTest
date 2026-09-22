@@ -3,4 +3,9 @@ beautifulsoup4
 pandas
 numpy
 scikit-learn
-sqlite3
+fastapi
+uvicorn
+langgraph
+sentence-transformers
+chromadb
+pydantic
